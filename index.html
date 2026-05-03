@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Latein Vokabeltrainer</title>
+
+<style>
+body {
+    font-family: -apple-system, Arial;
+    text-align: center;
+    background: #f2f2f7;
+    padding: 20px;
+}
+
+#card {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 500px;
+    margin: auto;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin: 8px 0;
+    font-size: 18px;
+    border-radius: 12px;
+    border: none;
+}
+
+#startBtn { background: black; color: white; }
+#nextBtn { background: #007AFF; color: white; }
+#correctBtn { background: #34C759; color: white; }
+#wrongBtn { background: #FF3B30; color: white; }
+
+#vocab {
+    font-size: 24px;
+    margin: 20px;
+}
+
+#progress {
+    margin-top: 10px;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div id="card">
+<h2>Latein Vokabeltrainer</h2>
+
+<div id="vocab">Start drücken</div>
+<div id="progress"></div>
+
+<button id="startBtn">Start</button>
+<button id="nextBtn" hidden>Weiter</button>
+<button id="correctBtn" hidden>Richtig</button>
+<button id="wrongBtn" hidden>Falsch</button>
+
+</div>
+
+<script>
+
+// ===== VOKABELN =====
+const vocabList = [
+{latin:"a/ab mit Abl.", german:"von"},
+{latin:"ad mit Akk.", german:"Richtung: zu, nach; bei nd-Formen: um ... zu"},
+{latin:"ager, agri m.", german:"Acker, Land"},
+{latin:"animus, animi m.", german:"Geist, Sinn"},
+{latin:"arma, armorum n.", german:"Waffen"},
+{latin:"atque/ac", german:"und"},
+{latin:"aut", german:"oder"},
+{latin:"aut ... aut", german:"entweder ... oder"},
+{latin:"auxilium, auxilii n.", german:"Hilfe; Hilfstruppen"},
+{latin:"bellum, belli n.", german:"Krieg"},
+{latin:"capere, capio, cepi, captus", german:"fangen, nehmen"},
+{latin:"castra, castrorum n.", german:"Lager"},
+{latin:"causa, causae f.", german:"Grund"},
+{latin:"celeriter", german:"schnell"},
+{latin:"civitas, civitatis f.", german:"Bürgerschaft"},
+{latin:"coepisse, coepi", german:"beginnen"},
+{latin:"cognoscere, cognosco, cognovi", german:"erkennen"},
+{latin:"cohors, cohortis f.", german:"Kohorte"},
+{latin:"consilium, consilii n.", german:"Plan"},
+{latin:"constituere, constituo, constitui", german:"beschließen"},
+{latin:"contendere, contendo, contendi", german:"eilen"},
+{latin:"copia, copiae f.", german:"Menge; Truppen"},
+{latin:"cum (Konj.)", german:"als, da, obwohl"},
+{latin:"cum (Abl.)", german:"mit"},
+{latin:"dare, do, dedi", german:"geben"},
+{latin:"de mit Abl.", german:"über; von"},
+{latin:"dicere, dico, dixi", german:"sagen"},
+{latin:"dies, diei m.", german:"Tag"},
+{latin:"e/ex mit Abl.", german:"aus"},
+{latin:"eques, equitis m.", german:"Reiter"},
+{latin:"equitatus m.", german:"Reiterei"},
+{latin:"esse, sum, fui", german:"sein"},
+{latin:"et", german:"und"},
+{latin:"et ... et", german:"sowohl ... als auch"},
+{latin:"etiam", german:"sogar"},
+{latin:"exercitus m.", german:"Heer"},
+{latin:"existimare", german:"glauben"},
+{latin:"facere, facio, feci", german:"machen"},
+{latin:"finis m.", german:"Grenze"},
+{latin:"flumen n.", german:"Fluss"},
+{latin:"frumentum n.", german:"Getreide"},
+{latin:"habere", german:"haben"},
+{latin:"hic", german:"dieser"},
+{latin:"homo m.", german:"Mensch"},
+{latin:"hostis m.", german:"Feind"},
+{latin:"ille", german:"jener"},
+{latin:"in mit Akk.", german:"in, nach"},
+{latin:"in mit Abl.", german:"in"},
+{latin:"inter", german:"zwischen"},
+{latin:"interficere", german:"töten"},
+{latin:"ipse", german:"selbst"},
+{latin:"is", german:"dieser"},
+{latin:"ita", german:"so"},
+{latin:"iter n.", german:"Weg"},
+{latin:"iubere", german:"befehlen"},
+{latin:"legatus m.", german:"Gesandter"},
+{latin:"legio f.", german:"Legion"},
+{latin:"locus m.", german:"Ort"},
+{latin:"longe", german:"weit"},
+{latin:"magnus", german:"groß"},
+{latin:"miles m.", german:"Soldat"},
+{latin:"mille", german:"tausend"},
+{latin:"mittere", german:"schicken"},
+{latin:"multi", german:"viele"},
+{latin:"multitudo f.", german:"Menge"},
+{latin:"munitio f.", german:"Befestigung"},
+{latin:"neque", german:"und nicht"},
+{latin:"non", german:"nicht"},
+{latin:"noster", german:"unser"},
+{latin:"numerus m.", german:"Zahl"},
+{latin:"omnis", german:"alle"},
+{latin:"oppidum n.", german:"Stadt"},
+{latin:"pars f.", german:"Teil"},
+{latin:"per", german:"durch"},
+{latin:"pervenire", german:"gelangen"},
+{latin:"posse", german:"können"},
+{latin:"praesidium n.", german:"Schutz"},
+{latin:"pro", german:"für"},
+{latin:"proelium n.", german:"Kampf"},
+{latin:"proficisci", german:"aufbrechen"},
+{latin:"quam", german:"als"},
+{latin:"-que", german:"und"},
+{latin:"qui", german:"welcher"},
+{latin:"quod", german:"weil"},
+{latin:"recipere", german:"aufnehmen"},
+{latin:"relinquere", german:"zurücklassen"},
+{latin:"reliquus", german:"übrig"},
+{latin:"res f.", german:"Sache"},
+{latin:"se", german:"sich"},
+{latin:"sed", german:"aber"},
+{latin:"si", german:"wenn"},
+{latin:"summus", german:"höchster"},
+{latin:"suus", german:"sein/ihr"},
+{latin:"tamen", german:"dennoch"},
+{latin:"tantus", german:"so groß"},
+{latin:"tempus n.", german:"Zeit"},
+{latin:"totus", german:"ganz"},
+{latin:"transire", german:"überqueren"},
+{latin:"unus", german:"einziger"},
+{latin:"ut", german:"dass"},
+{latin:"velle", german:"wollen"},
+{latin:"venire", german:"kommen"},
+{latin:"videre", german:"sehen"}
+];
+
+// ===== LOGIK =====
+let remaining = [];
+let wrong = [];
+let index = 0;
+
+const vocab = document.getElementById("vocab");
+const progress = document.getElementById("progress");
+
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+const correctBtn = document.getElementById("correctBtn");
+const wrongBtn = document.getElementById("wrongBtn");
+
+startBtn.onclick = () => {
+    remaining = shuffle([...vocabList]);
+    wrong = [];
+    index = 0;
+    startBtn.hidden = true;
+    showLatin();
+};
+
+function showLatin(){
+    vocab.textContent = remaining[index].latin;
+    progress.textContent = (index+1) + " / " + remaining.length;
+
+    nextBtn.hidden = false;
+    correctBtn.hidden = true;
+    wrongBtn.hidden = true;
+}
+
+nextBtn.onclick = () => {
+    vocab.textContent = remaining[index].latin + " → " + remaining[index].german;
+
+    nextBtn.hidden = true;
+    correctBtn.hidden = false;
+    wrongBtn.hidden = false;
+};
+
+correctBtn.onclick = () => next();
+
+wrongBtn.onclick = () => {
+    wrong.push(remaining[index]);
+    next();
+};
+
+function next(){
+    index++;
+
+    if(index >= remaining.length){
+        if(wrong.length > 0){
+            remaining = shuffle([...wrong]);
+            wrong = [];
+            index = 0;
+            alert("Falsche kommen nochmal!");
+            showLatin();
+        } else {
+            vocab.textContent = "Alle richtig 🎉";
+            progress.textContent = "";
+            startBtn.hidden = false;
+            startBtn.textContent = "Nochmal";
+        }
+    } else {
+        showLatin();
+    }
+}
+
+function shuffle(arr){
+    for(let i = arr.length-1;i>0;i--){
+        let j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+}
+
+</script>
+
+</body>
+</html>
